@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>555 Blinker PCB · KiCad and sustainable electronics</title>
+  <link rel="icon" href="https://charlicruz.github.io/Teaching/Electronic%20Technology/PCB_site/assets/images/ops_logo_favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#f3f6fb;
+      --panel:#ffffff;
+      --text:#172033;
+      --muted:#607089;
+      --line:#dde5f1;
+      --brand:#1e4ca6;
+      --brand-2:#eaf1ff;
+      --eco:#176b55;
+      --eco-dark:#0d5140;
+      --eco-soft:#eff9f3;
+      --shadow:0 18px 48px rgba(19,38,84,.08);
+      --radius:24px;
+      --radius-sm:18px;
+      --sidebar:280px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+      color:var(--text);
+      background:radial-gradient(circle at top right, rgba(81,117,214,.18), transparent 22%), linear-gradient(180deg,#f7f9fd 0%,#edf3fb 100%);
+    }
+    a{color:var(--brand);text-decoration:none}
+    a:hover{text-decoration:underline}
+    img{max-width:100%;display:block}
+    .shell{max-width:1450px;margin:0 auto;padding:26px}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+    .brand{display:flex;align-items:center;gap:12px;font-weight:800}
+    .brand img{width:42px;height:42px;border-radius:12px;box-shadow:var(--shadow)}
+    .brand small{display:block;color:var(--muted);font-weight:700}
+    .lang-switch{display:flex;gap:8px;padding:6px;border:1px solid var(--line);border-radius:999px;background:rgba(255,255,255,.9);box-shadow:var(--shadow)}
+    .lang-switch button{border:0;background:transparent;border-radius:999px;padding:10px 14px;font-weight:800;color:var(--muted);cursor:pointer}
+    .lang-switch button.active{background:var(--brand);color:#fff}
+    .page{display:none}
+    .page.active{display:block}
+    .hero{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;align-items:stretch;margin-bottom:22px}
+    .card,.sidebar,.hero-card,.hero-media,.checkpoint-card,.footer-card,.image-card,.note{background:rgba(255,255,255,.92);border:1px solid var(--line);box-shadow:var(--shadow)}
+    .hero-card,.hero-media,.sidebar,.card,.checkpoint-card,.footer-card{border-radius:var(--radius)}
+    .hero-card{padding:34px}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;background:var(--brand-2);color:var(--brand);font-size:.9rem;font-weight:800;margin-bottom:16px}
+    h1{font-size:clamp(2rem,4vw,3.6rem);line-height:1.03;margin:.1em 0 .25em}
+    .lead{font-size:1.08rem;color:var(--muted);max-width:62ch}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+    .btn{display:inline-flex;align-items:center;gap:8px;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:#fff;font-weight:700;color:var(--text)}
+    .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+    .hero-media{overflow:hidden;position:relative;min-height:320px}
+    .hero-media img{width:100%;height:100%;object-fit:cover}
+    .hero-badge{position:absolute;left:18px;bottom:18px;max-width:76%;padding:14px 16px;border-radius:16px;background:rgba(12,22,43,.76);color:#fff}
+    .layout{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);gap:22px;align-items:start}
+    .sidebar{position:sticky;top:20px;padding:18px}
+    .sidebar h3{margin:8px 10px 14px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-size:1rem}
+    .toc{list-style:none;padding:0;margin:0}
+    .toc li{margin:4px 0}
+    .toc a{display:block;padding:10px 12px;border-radius:12px;color:var(--text);font-weight:600}
+    .toc a:hover{background:#f2f7ff;text-decoration:none}
+    .toc .sub a{padding-left:26px;color:var(--muted);font-size:.95rem}
+    .content{display:grid;gap:22px}
+    .card{padding:28px}
+    .section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+    .section-kicker{font-size:.84rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+    h2{font-size:1.65rem;margin:.2rem 0 .45rem}
+    h3{font-size:1.2rem;margin:1.2rem 0 .6rem}
+    p,li{line-height:1.72}
+    .meta{padding:14px 16px;border-radius:16px;background:#f7f9fd;border:1px solid var(--line);color:var(--muted);font-size:.95rem}
+    .two-col{display:grid;grid-template-columns:1.08fr .92fr;gap:20px;align-items:start}
+    .highlight{padding:18px;border-radius:20px;background:linear-gradient(180deg,#f8fbff,#edf4ff);border:1px solid #d6e4ff}
+    .highlight ul{margin:.4rem 0 0 1rem;padding:0}
+    .schem-wrap{display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start}
+    .image-card{border-radius:20px;overflow:hidden}
+    .image-card .caption{padding:16px}
+    table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
+    th,td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;font-size:.95rem}
+    th{background:#f7f9fd;text-align:left}
+    tr:last-child td{border-bottom:0}
+    .checkpoint-list{display:grid;grid-template-columns:1fr;gap:24px}
+    .checkpoint-card{padding:30px}
+    .checkpoint-card img{width:100%;border-radius:20px;border:1px solid var(--line);margin-top:18px;box-shadow:0 10px 30px rgba(19,38,84,.08)}
+    .checkpoint-card ol,.checkpoint-card ul{margin:.35rem 0 0 1.1rem;padding:0}
+    .callout{margin-top:14px;padding:14px 16px;border-radius:16px;background:#fff9e8;border:1px solid #f0d98b;color:#6d5400}
+    .footer-card{padding:24px;margin-top:22px}
+    .muted{color:var(--muted)}
+    .content, .card, .checkpoint-card{min-width:0}
+    .eco-card, .eco-intro, .eco-tip{overflow-wrap:anywhere}
+    .eco-intro{border-left:4px solid var(--eco);background:var(--eco-soft);border-radius:0 14px 14px 0;padding:14px 18px;margin:14px 0;color:#234d40}
+    .eco-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
+    .eco-card{padding:16px;border:1px solid #cde5d9;border-radius:16px;background:#f9fdfa}
+    .eco-card h3{margin:0 0 7px;color:var(--eco-dark);font-size:1.04rem}
+    .eco-card p{margin:0 0 8px;font-size:.96rem}
+    .eco-card small{display:block;color:#48685b;line-height:1.55}
+    .eco-tip{margin-top:14px;padding:13px 16px;border:1px solid #b9dec8;border-left:4px solid var(--eco);border-radius:13px;background:#f1fbf5;color:#245543;line-height:1.65}
+    .eco-table-wrap{overflow-x:auto;margin-top:16px}
+    .eco-table th:first-child{width:28%}
+    .eco-table td:first-child{font-weight:650}
+    .eco-eval{list-style:none;padding:0;margin:16px 0}
+    .eco-eval li{display:flex;align-items:flex-start;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+    .eco-eval input{width:19px;height:19px;accent-color:var(--eco);margin-top:4px;flex:none}
+    .eco-eval label{cursor:pointer}
+    .eco-eval strong{color:var(--eco-dark)}
+    .eco-resources{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+    .eco-resources .btn{border-color:#bbdecb}
+    @media (max-width:700px){.eco-grid{grid-template-columns:1fr}}
+    @media (max-width:1100px){.hero,.layout,.two-col,.schem-wrap{grid-template-columns:1fr}.sidebar{position:relative;top:0}}
+    @media (max-width:700px){.shell{padding:16px}.hero-card,.hero-media,.sidebar,.card,.checkpoint-card,.footer-card{border-radius:20px}}
+
+    /* Media resource and questionnaire: nested below Checkpoint 5, within the same card */
+    .post-checkpoint-resources{margin-top:28px;padding:24px;border:1px solid #cbdde9;
+      background:linear-gradient(180deg,#f7fbff 0%,#f2f8f6 100%);border-radius:20px}
+    .post-checkpoint-resources .section-kicker{color:var(--eco)}
+    .post-checkpoint-resources h3{font-size:1.35rem;margin:8px 0 8px}
+    .post-checkpoint-resources .video-wrapper{width:100%;max-width:890px;aspect-ratio:16/9;
+      margin:16px 0;border-radius:16px;overflow:hidden;background:#111c2e;box-shadow:0 8px 24px rgba(16,33,57,.12)}
+    .post-checkpoint-resources .video-wrapper iframe{display:block;width:100%;height:100%;border:0}
+    .post-checkpoint-resources .resource-questionnaire{margin-top:20px;padding:20px;
+      background:#fff;border:1px solid #cfe4d8;border-radius:16px}
+    .post-checkpoint-resources .resource-questionnaire h3{margin-top:0}
+    .post-checkpoint-resources .resource-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+    .post-checkpoint-resources .small-note{font-size:.9rem;color:var(--muted)}
+    @media (max-width:700px){.post-checkpoint-resources{padding:16px}.post-checkpoint-resources .resource-questionnaire{padding:16px}}
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <img src="https://charlicruz.github.io/Teaching/Electronic%20Technology/PCB_site/assets/images/ops_logo_favicon.png" alt="logo">
+        <div>
+          <small>Open Project Space</small>
+          <div>555 Blinker PCB · Sustainable electronics</div>
+        </div>
+      </div>
+ <!--      <div class="lang-switch" aria-label="Language / Idioma">
+        <button type="button" id="btn-es" class="active" aria-label="Español">ES</button>
+        <button type="button" id="btn-en" aria-label="English">EN</button>
+      </div> 
+      -->
+    </div>
+
+    <section class="hero">
+      <div class="hero-card">
+        <span class="eyebrow">PCB design · KiCad · Guided project</span>
+        <h1 id="hero-title">Diseña una placa de circuito impreso (PCI) con KiCad.</h1>
+        <p class="lead" id="hero-lead">Aprende a diseñar una PCI y a aplicar criterios de sostenibilidad.</p>
+        <div class="hero-actions">
+          <a class="btn primary" id="btn-go" href="#instructions-es">Ir a instrucciones</a>
+          <a class="btn" id="btn-parts" href="#parts-es">Ver lista de componentes</a>
+        </div>
+      </div>
+      <div class="hero-media">
+        <img src="https://charlicruz.github.io/Teaching/Electronic%20Technology/PCB_site/assets/images/taller.png" alt="Printed circuit board">
+        <div class="hero-badge" id="hero-badge"><strong>Updated layout</strong><br>Better spacing, improved cards and bilingual navigation.</div>
+      </div>
+    </section>
+
+    <div class="page" id="page-en">
+      <div class="layout">
+        <aside class="sidebar">
+          <h3>Contents</h3>
+          <ul class="toc">
+            <li><a href="#overview">Overview</a></li>
+            <li><a href="#concepts">Concepts</a></li>
+            <li class="sub"><a href="#pcbs">Printed Circuit Boards</a></li>
+            <li class="sub"><a href="#pcb-design">PCB Design Overview</a></li>
+            <li><a href="#install">Installing KiCad</a></li>
+            <li><a href="#requirements">Requirements</a></li>
+            <li><a href="#sustainability">Sustainability criteria</a></li>
+            <li><a href="#parts">Parts</a></li>
+            <li><a href="#schematics">Schematics</a></li>
+            <li><a href="#instructions">Instructions</a></li>
+            <li class="sub"><a href="#checkpoint1">Checkpoint 1</a></li>
+            <li class="sub"><a href="#checkpoint2">Checkpoint 2</a></li>
+            <li class="sub"><a href="#checkpoint3">Checkpoint 3</a></li>
+            <li class="sub"><a href="#checkpoint4">Checkpoint 4</a></li>
+            <li class="sub"><a href="#checkpoint5">Checkpoint 5</a></li>
+            <li><a href="#video-en">Video and questionnaire</a></li>
+            <li><a href="#eco-assessment">Eco-design assessment</a></li>
+          </ul>
+        </aside>
+        <main class="content">
+          <section id="overview" class="card">
+            <div class="section-head"><div><div class="section-kicker">Project overview</div><h2>From prototyping to a real PCB</h2></div><div class="meta">Updated 2026.03.14</div></div>
+            <div class="two-col">
+              <div>
+                <p>In this project you move beyond breadboards and perfboards and create a complete printed circuit board for the classic 555 blinker using KiCad 7. The objective is to capture the schematic, assign the correct footprints, lay out the PCB and generate manufacturing files.</p>
+                <div class="eco-intro"><strong>Sustainable electronics focus:</strong> At each stage, consider power consumption, modularity, reuse, repairability, waste prevention and the environmental implications of design choices. These criteria guide discussion; their benefits must be justified rather than assumed. This workshop contributes to UAH teaching innovation project <strong>UAH/EV1812</strong>.</div>
+                <div class="highlight"><strong>Recommended setup</strong><ul><li>Use a mouse whenever possible.</li><li>Save frequently during schematic and layout work.</li><li>Follow the checkpoints in order.</li></ul></div>
+              </div>
+              <div class="image-card"><img src="https://charlicruz.github.io/Teaching/Electronic%20Technology/PCB_site/assets/images/ops_project_8_printed_circuit_board.jpg" alt="PCB"><div class="caption muted">Example of PCB board.</div></div>
+            </div>
+          </section>
+
+          <section id="concepts" class="card">
+            <div class="section-kicker">Concepts</div>
+            <h2>Printed circuit boards and design workflow</h2>
+            <h3 id="pcbs">Printed Circuit Boards (PCB)</h3>
+            <p>Printed circuit boards are the standard medium for compact, reliable and reproducible electronic products. They replace temporary prototyping structures with permanent copper traces, pads and footprints connected through a CAD-defined layout.</p>
+            <h3 id="pcb-design">PCB design overview</h3>
+            <p>The workflow has two main stages: schematic capture and PCB layout. First, the circuit is translated into a digital schematic with symbols, nets and footprints. Then the board outline is defined, footprints are placed, tracks are routed and manufacturing outputs are generated.</p>
+          </section>
+
+          <section id="install" class="card">
+            <div class="section-kicker">Software setup</div>
+            <h2>Installing KiCad 7.0.11</h2>
+            <p>Use KiCad 7.0.11 for this project. Download the installer for your operating system and keep the default installation settings except for optional help files if needed.</p>
+            <table>
+              <thead><tr><th>Operating system</th><th>Download</th></tr></thead>
+              <tbody>
+                <tr><td>Windows</td><td><a href="https://downloads.kicad.org/kicad/windows/explore/stable/download/kicad-7.0.11-x86_64.exe" target="_blank" rel="noopener">Download installer</a></td></tr>
+                <tr><td>Mac</td><td><a href="https://downloads.kicad.org/kicad/macos/explore/stable/download/kicad-unified-universal-7.0.11.dmg" target="_blank" rel="noopener">Download installer</a></td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section id="requirements" class="card">
+            <div class="section-kicker">Assessment</div>
+            <h2>Minimum requirements</h2>
+            <ul>
+              <li>Create a full schematic that reproduces the provided 555 blinker circuit.</li>
+              <li>Pass ERC except for the expected power warning.</li>
+              <li>Create a PCB layout that passes DRC.</li>
+              <li>Use the symbols and footprints listed in the parts section.</li>
+              <li>Justify at least two sustainability decisions and complete the final eco-design checklist.</li>
+            </ul>
+          </section>
+
+          <section id="sustainability" class="card">
+            <div class="section-kicker">Sustainability in practice · UAH/EV1812</div>
+            <h2>Eco-design criteria for the 555 blinker PCB</h2>
+            <p>In addition to making the blinker work correctly, examine whether the board can be powered efficiently, repaired, adapted and reused. You do not need to redesign the entire reference circuit: propose and justify feasible improvements, marking optional modifications as such.</p>
+            <div class="eco-grid">
+              <div class="eco-card"><h3>01 · Energy consumption</h3><p>Identify the supply voltage, LED current-limiting resistance and approximate load current. Compare feasible LED current settings and consider battery life.</p><small>Evidence: brief estimated current or power calculation. Portable power does not automatically mean low consumption.</small></div>
+              <div class="eco-card"><h3>02 · Modularity</h3><p>Use an accessible, clearly labelled power connector. Consider whether a labelled pulse output or test point would allow the board to work with other experiments.</p><small>Evidence: connector/test point on the drawing or a justified proposal. Optional extension if the base circuit has no output connector.</small></div>
+              <div class="eco-card"><h3>03 · Reuse</h3><p>Identify a future educational use for the board, e.g. a timer or pulse source, instead of building a single-use prototype.</p><small>Evidence: a brief description of a possible future lab activity.</small></div>
+              <div class="eco-card"><h3>04 · Repairability</h3><p>Check that standard through-hole components are accessible and replaceable. Assess using an 8-pin socket for the NE555 if available.</p><small>Evidence: replaceable components and accessible footprint arrangement.</small></div>
+              <div class="eco-card"><h3>05 · Waste and materials</h3><p>Check ERC and DRC before fabrication, avoid unnecessary board revisions and choose reasonable board dimensions without compromising repairability.</p><small>Evidence: verification results and a simple explanation of board-size trade-offs.</small></div>
+              <div class="eco-card"><h3>06 · Environmental awareness</h3><p>Compare a new PCB with reusing an existing one. Discuss how durability, material choice, maintenance or energy demand may influence environmental impact.</p><small>Evidence: one trade-off and a justified improvement. No environmental benefit is proven without supporting data.</small></div>
+            </div>
+            <div class="eco-intro"><strong>Additional criterion — open tools and documentation:</strong> Use KiCad to preserve editable schematic and PCB files; document components and connectors so the board can be maintained and reused by future students. Open-source design tools improve access but do not, on their own, guarantee lower environmental impact.</div>
+          </section>
+
+          <section id="parts" class="card">
+            <div class="section-kicker">Components</div>
+            <h2>Parts and reference selections</h2>
+            <p class="muted">This is a compact version prepared for GitHub Pages. Adapt the exact values and footprints to your course requirements.</p>
+            <table>
+              <thead><tr><th>Qty</th><th>Part</th><th>Symbol / value</th><th>Suggested footprint</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>Timer IC</td><td>NE555</td><td>DIP-8_W7.62mm</td></tr>
+                <tr><td>1</td><td>LED</td><td>D1</td><td>LED_D5.0mm</td></tr>
+                <tr><td>2</td><td>Resistor</td><td>R1, R2</td><td>Axial_DIN0207</td></tr>
+                <tr><td>2</td><td>Capacitor</td><td>C1, C2</td><td>Radial / Disc_THT</td></tr>
+                <tr><td>1</td><td>Battery / supply connector</td><td>BT1 or J1</td><td>TerminalBlock / BatteryHolder</td></tr>
+              </tbody>
+            </table>
+            <div class="eco-tip"><strong>Repair and reuse:</strong> the suggested through-hole footprints can facilitate component replacement. As an optional extension, consider a DIP-8 socket and a labelled pulse test point, checking compatibility and available parts before changing the reference schematic.</div>
+          </section>
+
+          <section id="schematics" class="card">
+            <div class="section-kicker">Reference diagram</div>
+            <h2>Schematics</h2>
+            <div class="schem-wrap">
+              <div class="image-card"><img src="https://charlicruz.github.io/Teaching/Electronic%20Technology/PCB_site/assets/images/ops_schem_proj8.png" alt="Reference 555 schematic"><div class="caption muted">Reference schematic used to build the PCB.</div></div>
+              <div><p>Use this schematic as the basis for KiCad capture. Check pin orientation, component values and supply connections before assigning footprints.</p><div class="note">Tip: keep component values and footprint names consistent from the start to avoid ERC and PCB update problems.</div></div>
+            </div>
+            <div class="image-card" style="max-width:580px;margin-top:18px"><img src="https://charlicruz.github.io/Teaching/Electronic%20Technology/PCB_site/assets/images/ops.png" alt="Example of 555 PCB"><div class="caption muted">Example of the PCB.</div></div>
+          </section>
+
+          <section id="instructions" class="card">
+            <div class="section-kicker">Step-by-step</div>
+            <h2>Instructions and checkpoints</h2>
+            <p>Follow the checkpoints below in order. Each card is larger than before so screenshots and animated guidance are easier to view on GitHub Pages.</p>
+            <div class="checkpoint-list">
+              <article class="checkpoint-card" id="checkpoint1"><div class="section-kicker">Checkpoint 1</div><h3>Create the project and capture the schematic</h3><ol><li>Create a new KiCad project and open the schematic editor.</li><li>Add power symbols, parts, values and footprint assignments.</li><li>Wire the circuit, add net labels and no-connection flags.</li></ol><div class="eco-tip"><strong>Eco-design check · energy:</strong> note the supply voltage, LED current-limiting resistor and possible battery supply. Estimate current from the circuit and component data; do not equate battery power with energy efficiency.</div><img src="assets/images/project_8/ops_project_8_kicad_add_symbols.gif" alt="Checkpoint 1"></article>
+              <article class="checkpoint-card" id="checkpoint2"><div class="section-kicker">Checkpoint 2</div><h3>Annotate and validate the schematic</h3><ol><li>Run schematic annotation to replace placeholder references.</li><li>Run ERC and verify that only the expected power warning remains.</li></ol><div class="eco-tip"><strong>Eco-design check · reliability:</strong> verify the supply and component connections. Investigate the known power warning rather than ignoring unexpected ERC warnings; detecting errors early can prevent unnecessary board revisions.</div><img src="assets/images/project_8/ops_project_8_kicad_electrical_rules_check.gif" alt="Checkpoint 2"></article>
+              <article class="checkpoint-card" id="checkpoint3"><div class="section-kicker">Checkpoint 3</div><h3>Create the board and route the PCB</h3><ol><li>Open PCB Editor and update the board from the schematic.</li><li>Set track and via sizes, define board outline and place footprints.</li><li>Route tracks, add vias if needed, and create the ground fill.</li></ol><div class="callout">Use 40 mil for power/ground and 30 mil for signal traces. Avoid 90° corners.</div><div class="eco-tip"><strong>Eco-design check · modularity and repair:</strong> keep the connector and through-hole parts accessible; reserve labels or space for possible future pulse testing. Minimise board size only as far as assembly and repair remain practical.</div><img src="assets/images/project_8/ops_project_8_kicad_add_traces.gif" alt="Checkpoint 3"></article>
+              <article class="checkpoint-card" id="checkpoint4"><div class="section-kicker">Checkpoint 4</div><h3>Run design rule checks</h3><ol><li>Open DRC and run the checker.</li><li>Resolve all violations before generating outputs.</li></ol><div class="eco-tip"><strong>Eco-design check · waste prevention:</strong> resolve electrical and layout issues before fabrication. DRC is a technical verification step, not an environmental life-cycle assessment.</div><img src="assets/images/project_8/ops_project_8_kicad_design_rules_check.gif" alt="Checkpoint 4"></article>
+              <article class="checkpoint-card" id="checkpoint5"><div class="section-kicker">Checkpoint 5</div><h3>Generate manufacturing files</h3><ol><li>Plot the fabrication layers and create drill files.</li><li>Review the generated files before sharing or submitting them.</li><li>Compress the project folder with the required naming format.</li></ol><div class="eco-tip"><strong>Eco-design check · reuse:</strong> preserve the editable .kicad_sch and .kicad_pcb files, BOM and revision notes. Consider reusing the board in future timing or digital-electronics labs.</div><img src="assets/images/project_8/ops_project_8_kicad_design_rules_generate_manufacturing_files.gif" alt="Checkpoint 5"></article>
+            </div>
+
+            <!-- Video and questionnaire inside the same Checkpoints card -->
+            <div class="post-checkpoint-resources" id="video-en">
+              <div class="section-kicker">Teaching video · PID UAH/EV1812</div>
+              <h3>Project video</h3>
+              <p>After completing the five checkpoints, watch this video on sustainable electronics. It connects the practical exercise to eco-design, modularity, repairability and reuse.</p>
+              <div class="video-wrapper">
+                <iframe src="https://www.youtube.com/embed/miIaRYKboC8" title="Video: Sustainable electronics" loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+              </div>
+              <p class="small-note">If the embedded player does not load, you can watch the video directly on YouTube.</p>
+              <div class="resource-actions"><a class="btn" href="https://youtu.be/miIaRYKboC8" target="_blank" rel="noopener noreferrer">Open video on YouTube</a></div>
+              <div class="resource-questionnaire" id="cuestionario-en">
+                <div class="section-kicker">Voluntary participation</div>
+                <h3>Questionnaire for students and participants</h3>
+                <p>After watching the video, please complete a short questionnaire about the concepts covered, the usefulness of the resource and the practical activity. Responses will be analysed in aggregate to improve teaching.</p>
+                <div class="resource-actions"><a class="btn primary" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=UsXSzh99MUeqOi8OyWKeJmUz8OkWQOFGtOzalf_WhLFUMTdSUzQ0OTdFRDVIVExIVVpZMkoxTU9JRi4u" target="_blank" rel="noopener noreferrer">Open questionnaire</a></div>
+              </div>
+            </div>
+          </section>
+          <section id="eco-assessment" class="card">
+            <div class="section-kicker">Final activity · reflection</div>
+            <h2>Eco-design self-assessment</h2>
+            <p>Tick the items that you have <strong>actually checked or justified</strong>. An unchecked item does not mean failure: it may be a future improvement. This checklist stays in your browser and <strong>does not submit responses</strong>.</p>
+            <ul class="eco-eval">
+              <li><input id="eco-en-1" type="checkbox"><label for="eco-en-1"><strong>Energy:</strong> I identified the supply voltage and estimated at least one relevant current or power value.</label></li>
+              <li><input id="eco-en-2" type="checkbox"><label for="eco-en-2"><strong>Modularity:</strong> I checked connector accessibility and considered a useful test point or output.</label></li>
+              <li><input id="eco-en-3" type="checkbox"><label for="eco-en-3"><strong>Reuse:</strong> I proposed at least one future educational application for this board.</label></li>
+              <li><input id="eco-en-4" type="checkbox"><label for="eco-en-4"><strong>Repairability:</strong> I checked whether the key components can be accessed and replaced.</label></li>
+              <li><input id="eco-en-5" type="checkbox"><label for="eco-en-5"><strong>Waste prevention:</strong> I ran or planned ERC/DRC verification and avoided unnecessary fabrication iterations.</label></li>
+              <li><input id="eco-en-6" type="checkbox"><label for="eco-en-6"><strong>Environmental awareness:</strong> I justified one improvement and recognised at least one design trade-off.</label></li>
+              <li><input id="eco-en-7" type="checkbox"><label for="eco-en-7"><strong>Open documentation:</strong> I will retain the editable KiCad project and component information.</label></li>
+            </ul>
+            <div class="eco-intro"><strong>Reflection (2–3 sentences):</strong> Which two changes would you propose to make this specific 555 board more sustainable? What technical, cost or maintenance trade-offs might those changes involve?</div>
+            <p><strong>Want to assess the impact of the workshop?</strong> Watch the sustainable electronics resource and complete the voluntary questionnaire. Responses are collected through Microsoft Forms, not this local checklist.</p>
+            <div class="eco-resources">
+              <a class="btn primary" href="https://youtu.be/miIaRYKboC8" target="_blank" rel="noopener noreferrer">Watch the video</a>
+              <a class="btn" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=UsXSzh99MUeqOi8OyWKeJmUz8OkWQOFGtOzalf_WhLFUMTdSUzQ0OTdFRDVIVExIVVpZMkoxTU9JRi4u" target="_blank" rel="noopener noreferrer">Student questionnaire</a>
+              <a class="btn" href="https://charlicruz.github.io/PID2026_Electronica_sostenible/" target="_blank" rel="noopener noreferrer">UAH/EV1812 project</a>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div class="page active" id="page-es">
+      <div class="layout">
+        <aside class="sidebar">
+          <h3>Contenidos</h3>
+          <ul class="toc">
+            <li><a href="#overview-es">Resumen</a></li>
+            <li><a href="#concepts-es">Conceptos</a></li>
+            <li class="sub"><a href="#pcbs-es">Placas de circuito impreso</a></li>
+            <li class="sub"><a href="#pcb-design-es">Visión general del diseño PCI</a></li>
+            <li><a href="#install-es">Instalación de KiCad</a></li>
+            <li><a href="#requirements-es">Requisitos</a></li>
+            <li><a href="#sustainability-es">Criterios de sostenibilidad</a></li>
+            <li><a href="#parts-es">Componentes</a></li>
+            <li><a href="#schematics-es">Esquemas</a></li>
+            <li><a href="#instructions-es">Instrucciones</a></li>
+            <li class="sub"><a href="#checkpoint1-es">Checkpoint 1</a></li>
+            <li class="sub"><a href="#checkpoint2-es">Checkpoint 2</a></li>
+            <li class="sub"><a href="#checkpoint3-es">Checkpoint 3</a></li>
+            <li class="sub"><a href="#checkpoint4-es">Checkpoint 4</a></li>
+            <li class="sub"><a href="#checkpoint5-es">Checkpoint 5</a></li>
+            <li><a href="#video">Vídeo y cuestionario</a></li>
+
+          </ul>
+        </aside>
+        <main class="content">
+          <section id="overview-es" class="card">
+            <div class="section-head"><div><div class="section-kicker">Resumen del proyecto</div><h2>Del prototipado a una PCI real</h2></div><div class="meta">Actualizado 2026.03.14 </div></div>
+            <div class="two-col">
+              <div>
+                <p>En este proyecto pasarás de la protoboard a una placa de circuito impreso (PCI) completa utilizando KiCad 7. El objetivo es desarrollar el esquemático, asignar las huellas correctas, diseñar la PCI y generar los ficheros de fabricación.</p>
+                <div class="eco-intro"><strong>Enfoque de electrónica sostenible:</strong> En cada fase se considerarán el consumo energético, la modularidad, la reutilización, la reparabilidad, la prevención de residuos y las implicaciones ambientales de las decisiones de diseño. Estos criterios orientan la reflexión y sus posibles beneficios deben justificarse, no darse por supuestos. El taller se vincula al proyecto de innovación docente <strong>UAH/EV1812</strong>.</div>
+                <div class="highlight"><strong>Configuración recomendada</strong><ul><li>Usa un ratón siempre que sea posible.</li><li>Guarda con frecuencia durante el esquemático y el layout.</li><li>Sigue los checkpoints en orden.</li></ul></div>
+              </div>
+              <div class="image-card"><img src="https://charlicruz.github.io/Teaching/Electronic%20Technology/PCB_site/assets/images/ops_project_8_printed_circuit_board.jpg" alt="PCB"><div class="caption muted">Ejemplo de PCI.</div></div>
+            </div>
+          </section>
+
+          <section id="concepts-es" class="card">
+            <div class="section-kicker">Conceptos</div>
+            <h2>Placas de circuito impreso y flujo de diseño</h2>
+            <h3 id="pcbs-es">Placas de circuito impreso (PCI)</h3>
+            <p>Las placas de circuito impreso son el soporte estándar para productos electrónicos compactos, fiables y reproducibles. Sustituyen estructuras temporales de prototipado por pistas de cobre, pads y huellas permanentes definidos mediante CAD.</p>
+            <h3 id="pcb-design-es">Visión general del diseño PCI</h3>
+            <p>El flujo de trabajo tiene dos etapas principales: captura esquemática y diseño del layout PCI. Primero se traduce el circuito a un esquemático digital con símbolos, redes y huellas. Después se define el contorno, se colocan las huellas, se enrutan las pistas y se generan los ficheros de fabricación.</p>
+          </section>
+
+          <section id="install-es" class="card">
+            <div class="section-kicker">Configuración del software</div>
+            <h2>Instalación de KiCad 7.0.11</h2>
+            <p>Usa KiCad 7.0.11 para este proyecto. Descarga el instalador correspondiente a tu sistema operativo y mantén la configuración por defecto salvo opciones auxiliares si las necesitas.</p>
+            <table>
+              <thead><tr><th>Sistema operativo</th><th>Descarga</th></tr></thead>
+              <tbody>
+                <tr><td>Windows</td><td><a href="https://downloads.kicad.org/kicad/windows/explore/stable/download/kicad-7.0.11-x86_64.exe" target="_blank" rel="noopener">Descargar instalador</a></td></tr>
+                <tr><td>Mac</td><td><a href="https://downloads.kicad.org/kicad/macos/explore/stable/download/kicad-unified-universal-7.0.11.dmg" target="_blank" rel="noopener">Descargar instalador</a></td></tr>
+              </tbody>
+            </table>
+          </section>
+
+          <section id="requirements-es" class="card">
+            <div class="section-kicker">Evaluación</div>
+            <h2>Requisitos mínimos</h2>
+            <ul>
+              <li>Crea un esquemático completo que reproduzca el circuito 555 blinker proporcionado.</li>
+              <li>Supera el "Electrical Rules Check" (ERC) salvo la advertencia esperada de alimentación.</li>
+              <li>Crea un layout PCI que supere el "Design Rules Check" (DRC).</li>
+              <li>Usa los símbolos y huellas indicados en la sección de componentes.</li>
+              <li>Justifica al menos dos decisiones relacionadas con la sostenibilidad y completa la ficha final de ecodiseño.</li>
+            </ul>
+          </section>
+
+          <section id="sustainability-es" class="card">
+            <div class="section-kicker">Sostenibilidad aplicada · UAH/EV1812</div>
+            <h2>Criterios de ecodiseño para la placa con temporizador 555</h2>
+            <p>Además de obtener un circuito intermitente funcional, analiza si la placa puede alimentarse eficientemente, repararse, adaptarse y reutilizarse. No es necesario modificar por completo el circuito de referencia: propón y justifica mejoras viables, diferenciando las modificaciones opcionales.</p>
+            <div class="eco-grid">
+              <div class="eco-card"><h3>01 · Bajo consumo energético</h3><p>Identifica la tensión de alimentación, la resistencia limitadora del LED y la corriente aproximada de la carga. Valora alternativas de corriente del LED y su efecto en la autonomía.</p><small>Evidencia: cálculo breve de corriente o potencia. La alimentación portátil no implica por sí sola bajo consumo.</small></div>
+              <div class="eco-card"><h3>02 · Modularidad</h3><p>Emplea un conector de alimentación accesible e identificado. Considera si una salida de pulsos o un punto de prueba etiquetado permitiría integrar la placa en otras prácticas.</p><small>Evidencia: conector o punto de prueba en el diseño, o propuesta justificada. Ampliación opcional si el circuito original no incluye salida externa.</small></div>
+              <div class="eco-card"><h3>03 · Reutilización</h3><p>Identifica una aplicación docente futura de la placa, por ejemplo como temporizador o fuente de pulsos, para evitar que sea un prototipo de un solo uso.</p><small>Evidencia: descripción breve de una posible práctica posterior.</small></div>
+              <div class="eco-card"><h3>04 · Reparabilidad</h3><p>Comprueba que los componentes comerciales de montaje pasante (THT) sean accesibles y sustituibles. Valora el empleo de un zócalo DIP-8 para el NE555, si se dispone de él.</p><small>Evidencia: componentes reemplazables y disposición de huellas accesible.</small></div>
+              <div class="eco-card"><h3>05 · Reducción de residuos y materiales</h3><p>Comprueba ERC y DRC antes de fabricar, evita revisiones innecesarias y dimensiona razonablemente la PCI sin dificultar su reparación.</p><small>Evidencia: verificaciones y explicación del compromiso entre tamaño y accesibilidad.</small></div>
+              <div class="eco-card"><h3>06 · Conciencia ambiental</h3><p>Compara fabricar una PCI nueva con reutilizar una existente. Reflexiona sobre la durabilidad, los materiales, el mantenimiento y la demanda energética.</p><small>Evidencia: una decisión de diseño justificada y sus contrapartidas. El beneficio ambiental requiere datos para demostrarse.</small></div>
+            </div>
+            <div class="eco-intro"><strong>Criterio adicional — herramientas abiertas y documentación:</strong> Utiliza KiCad y conserva los ficheros editables del esquema y la PCI. Documenta componentes y conectores para facilitar mantenimiento y reutilización en futuros cursos. Una herramienta abierta facilita el acceso, pero no garantiza por sí sola un menor impacto ambiental.</div>
+          </section>
+
+          <section id="parts-es" class="card">
+            <div class="section-kicker">Componentes</div>
+            <h2>Lista de componentes y referencias</h2>
+            <p class="muted">Esta es una versión compacta preparada para GitHub Pages. Adapta los valores y huellas exactos según tu asignatura.</p>
+            <table>
+              <thead><tr><th>Cant.</th><th>Componente</th><th>Símbolo / valor</th><th>Huella sugerida</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>Circuito integrado temporizador</td><td>NE555</td><td>DIP-8_W7.62mm</td></tr>
+                <tr><td>1</td><td>LED</td><td>D1</td><td>LED_D5.0mm</td></tr>
+                <tr><td>2</td><td>Resistencia</td><td>R1, R2</td><td>Axial_DIN0207</td></tr>
+                <tr><td>2</td><td>Condensador</td><td>C1, C2</td><td>Radial / Disc_THT</td></tr>
+                <tr><td>1</td><td>Conector de batería / alimentación</td><td>BT1 o J1</td><td>TerminalBlock / BatteryHolder</td></tr>
+              </tbody>
+            </table>
+            <div class="eco-tip"><strong>Reparación y reutilización:</strong> las huellas de montaje pasante sugeridas pueden facilitar la sustitución de componentes. Como ampliación opcional, valora un zócalo DIP-8 y un punto de prueba para los pulsos, comprobando la compatibilidad y los materiales disponibles antes de modificar el esquema.</div>
+          </section>
+
+          <section id="schematics-es" class="card">
+            <div class="section-kicker">Diagrama de referencia</div>
+            <h2>Esquemas</h2>
+            <div class="schem-wrap">
+              <div class="image-card"><img src="https://charlicruz.github.io/Teaching/Electronic%20Technology/PCB_site/assets/images/ops_schem_proj8.png" alt="Esquema del temporizador 555"><div class="caption muted">Esquema de referencia utilizado para construir la PCI.</div></div>
+              <div><p>Utiliza el esquema como base para la captura en KiCad. Comprueba la orientación de pines, los valores de componentes y las conexiones de alimentación antes de asignar huellas.</p><div class="note">Consejo: mantén consistentes los valores y nombres de las huellas desde el principio para evitar problemas de ERC y de actualización de la PCB.</div></div>
+            </div>
+            <div class="image-card" style="max-width:580px;margin-top:18px"><img src="https://charlicruz.github.io/Teaching/Electronic%20Technology/PCB_site/assets/images/ops.png" alt="Ejemplo de PCI con temporizador 555"><div class="caption muted">Ejemplo de PCI.</div></div>
+          </section>
+
+          <section id="instructions-es" class="card">
+            <div class="section-kicker">Paso a paso</div>
+            <h2>Instrucciones y checkpoints</h2>
+            <p>Sigue los checkpoints en orden. Cada tarjeta se ha hecho más grande para que las capturas y animaciones se vean mejor en GitHub Pages.</p>
+            <div class="checkpoint-list">
+              <article class="checkpoint-card" id="checkpoint1-es"><div class="section-kicker">Checkpoint 1</div><h3>Crear el proyecto y capturar el esquemático</h3><ol><li>Crea un nuevo proyecto en KiCad y abre el editor esquemático.</li><li>Añade símbolos de alimentación, componentes, valores y asignación de huellas.</li><li>Cablea el circuito, añade etiquetas de red y marcas de no conexión.</li></ol><div class="eco-tip"><strong>Comprobación de ecodiseño · consumo:</strong> identifica la tensión, la resistencia limitadora del LED y la posible alimentación con batería. Estima el consumo a partir del circuito y los datos de los componentes; usar batería no equivale a ahorrar energía.</div><img src="assets/images/project_8/ops_project_8_kicad_add_symbols.gif" alt="Checkpoint 1"></article>
+              <article class="checkpoint-card" id="checkpoint2-es"><div class="section-kicker">Checkpoint 2</div><h3>Anotar y validar el esquemático</h3><ol><li>Ejecuta la anotación del esquema para reemplazar referencias temporales.</li><li>Ejecuta el ERC y comprueba que solo queda la advertencia de alimentación esperada.</li></ol><div class="eco-tip"><strong>Comprobación de ecodiseño · fiabilidad:</strong> revisa las conexiones de alimentación y de los componentes. Analiza la advertencia esperada de ERC y no ignores avisos imprevistos; evitar errores permite reducir revisiones de placas.</div><img src="assets/images/project_8/ops_project_8_kicad_electrical_rules_check.gif" alt="Checkpoint 2"></article>
+              <article class="checkpoint-card" id="checkpoint3-es"><div class="section-kicker">Checkpoint 3</div><h3>Crear la placa y enrutar la PCB</h3><ol><li>Abre PCB Editor y actualiza la placa a partir del esquemático.</li><li>Configura tamaños de pistas y vías, define el contorno y coloca las huellas.</li><li>Enruta pistas, añade vías si hace falta y crea el plano de tierra.</li></ol><div class="callout">Usa 40 mil para alimentación/tierra y 30 mil para señal. Evita esquinas de 90°.</div><div class="eco-tip"><strong>Comprobación de ecodiseño · modularidad y reparación:</strong> mantén accesibles el conector y los componentes THT; considera puntos de prueba para posibles prácticas posteriores. Reduce el tamaño de la placa solo si mantiene la facilidad de montaje y reparación.</div><img src="assets/images/project_8/ops_project_8_kicad_add_traces.gif" alt="Checkpoint 3"></article>
+              <article class="checkpoint-card" id="checkpoint4-es"><div class="section-kicker">Checkpoint 4</div><h3>Ejecutar las verificaciones de diseño</h3><ol><li>Abre el DRC y ejecuta la comprobación.</li><li>Resuelve todas las reglas de diseño  antes de generar resultados.</li></ol><div class="eco-tip"><strong>Comprobación de ecodiseño · prevención de residuos:</strong> corrige incidencias eléctricas y de trazado antes de fabricar. El DRC verifica reglas técnicas, pero no sustituye a un análisis de ciclo de vida.</div><img src="assets/images/project_8/ops_project_8_kicad_design_rules_check.gif" alt="Checkpoint 4"></article>
+              <article class="checkpoint-card" id="checkpoint5-es"><div class="section-kicker">Checkpoint 5</div><h3>Generar ficheros de fabricación</h3><ol><li>Genera las capas de fabricación y los taladros.</li><li>Revisa los ficheros generados antes de compartirlos o entregarlos.</li><li>Comprime la carpeta del proyecto con el formato de nombre requerido.</li></ol><div class="eco-tip"><strong>Comprobación de ecodiseño · reutilización:</strong> conserva los archivos editables .kicad_sch y .kicad_pcb, la lista de materiales y las notas de versión. Valora su uso posterior en prácticas de temporización o electrónica digital.</div><img src="assets/images/project_8/ops_project_8_kicad_design_rules_generate_manufacturing_files.gif" alt="Checkpoint 5"></article>
+            </div>
+
+            <!-- Vídeo y cuestionario integrados en la misma caja de Checkpoints -->
+            <div class="post-checkpoint-resources" id="video">
+              <div class="section-kicker">Recurso audiovisual · PID UAH/EV1812</div>
+              <h3>Vídeo del proyecto</h3>
+              <p>Al finalizar los cinco checkpoints, visualiza este vídeo sobre electrónica sostenible. Complementa el ejercicio con criterios de ecodiseño, modularidad, reparabilidad y reutilización.</p>
+              <div class="video-wrapper">
+                <iframe src="https://www.youtube.com/embed/miIaRYKboC8" title="Vídeo: Electrónica sostenible" loading="lazy"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                  referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+              </div>
+              <p class="small-note">Si el reproductor no se abre, puedes acceder directamente desde YouTube.</p>
+              <div class="resource-actions"><a class="btn" href="https://youtu.be/miIaRYKboC8" target="_blank" rel="noopener noreferrer">Abrir vídeo en YouTube</a></div>
+              <div class="resource-questionnaire" id="cuestionario">
+                <div class="section-kicker">Participación voluntaria</div>
+                <h3>Cuestionario para estudiantes y participantes</h3>
+                <p>Tras el vídeo, te invitamos a completar un cuestionario de reflexión sobre los contenidos, la utilidad del recurso audiovisual y la actividad práctica. Las respuestas se analizarán de forma agregada para mejorar la docencia.</p>
+                <div class="resource-actions"><a class="btn primary" href="https://forms.cloud.microsoft/Pages/ResponsePage.aspx?id=UsXSzh99MUeqOi8OyWKeJmUz8OkWQOFGtOzalf_WhLFUMTdSUzQ0OTdFRDVIVExIVVpZMkoxTU9JRi4u" target="_blank" rel="noopener noreferrer">Abrir cuestionario</a></div>
+              </div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+
+
+    
+    <div class="footer-card" id="footer-text">KiCad PCB workshop · UAH teaching innovation project UAH/EV1812 · Carlos Cruz.</div>
+  </div>
+
+  <script>
+    const btnEn = document.getElementById('btn-en');
+    const btnEs = document.getElementById('btn-es');
+    const pageEn = document.getElementById('page-en');
+    const pageEs = document.getElementById('page-es');
+    const heroTitle = document.getElementById('hero-title');
+    const heroLead = document.getElementById('hero-lead');
+    const heroBadge = document.getElementById('hero-badge');
+    const btnGo = document.getElementById('btn-go');
+    const btnParts = document.getElementById('btn-parts');
+    const footerText = document.getElementById('footer-text');
+
+    function setLang(lang){
+      const isEs = lang === 'es';
+      pageEn.classList.toggle('active', !isEs);
+      pageEs.classList.toggle('active', isEs);
+      btnEn.classList.toggle('active', !isEs);
+      btnEs.classList.toggle('active', isEs);
+      document.documentElement.lang = isEs ? 'es' : 'en';
+      heroTitle.textContent = isEs
+        ? 'Diseña una PCB con KiCad y criterios de sostenibilidad.'
+        : 'Design a PCB with KiCad and sustainability in mind.';
+      heroLead.textContent = isEs
+        ? 'Este taller te ayudará a diseñar una PCB con KiCad aplicando criterios de sostenibilidad.'
+        : 'This workshop helps you design a PCB in KiCad while considering sustainability criteria.';
+      heroBadge.innerHTML = isEs
+        ? 'Taller de diseño PCB.'
+        : 'PCB design Course.';
+      btnGo.textContent = isEs ? 'Ir a instrucciones' : 'Go to instructions';
+      btnParts.textContent = isEs ? 'Ver lista de componentes' : 'See parts list';
+      btnGo.href = isEs ? '#instructions-es' : '#instructions';
+      btnParts.href = isEs ? '#parts-es' : '#parts';
+      footerText.textContent = isEs
+        ? 'Taller de diseño PCB con criterios de sostenibilidad · PID UAH/EV1812 · Carlos Cruz.'
+        : 'Sustainable PCB design workshop · UAH/EV1812 · Carlos Cruz.';
+      try { localStorage.setItem('pcb_lang', lang); } catch(e) {}
+      window.scrollTo(0, 0);
+    }
+
+    btnEn.addEventListener('click', () => setLang('en'));
+    btnEs.addEventListener('click', () => setLang('es'));
+    try {
+      const saved = localStorage.getItem('pcb_lang');
+      setLang(saved === 'en' ? 'en' : 'es');
+    } catch(e) {
+      setLang('es');
+    }
+  </script>
+</body>
+</html>
